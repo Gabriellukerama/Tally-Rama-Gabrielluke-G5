@@ -91,8 +91,8 @@ The free hosting plan puts the site to sleep after about 15 minutes without visi
 
 | Role | Username | Password |
 |---|---|---|
-| Owner | your-owner-username | your-test-password |
-| Cashier | lukerama123 | your-test-password |
+| Owner | admin123 | admin123 |
+| Cashier | lukerama123 | Gabz09423450324 |
 
 ### Deployment steps
 
