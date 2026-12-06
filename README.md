@@ -87,13 +87,6 @@ Sales register with automatic totals and change calculation, transaction history
 
 The free hosting plan puts the site to sleep after about 15 minutes without visitors, so the first page load can take up to a minute.
 
-### Test accounts (test passwords only)
-
-| Role | Username | Password |
-|---|---|---|
-| Owner | your-owner-username | your-test-password |
-| Cashier | lukerama123 | your-test-password |
-
 ### Deployment steps
 
 1. **Production settings** (branch `deploy/production-settings`): `DEBUG`, `SECRET_KEY`, the database login and the host names are read from environment variables. WhiteNoise serves the static files, gunicorn is the production server, and the HTTPS redirect and secure cookies turn on when the site runs on Render.
