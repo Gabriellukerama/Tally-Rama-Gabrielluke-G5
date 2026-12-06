@@ -7,16 +7,35 @@
   <p class="subtitle">Cashier dashboard</p>
 
   <div class="stats">
-    <div class="stat"><strong>{{ user.get_role_display }}</strong><span>Role</span></div>
-    <div class="stat"><strong>{{ user.last_login|date:"M d, Y" }}</strong><span>Last login</span></div>
+    <div class="stat"><strong>₱{{ today_sales|floatformat:2 }}</strong><span>My sales today</span></div>
+    <div class="stat"><strong>{{ today_count }}</strong><span>My transactions today</span></div>
+    <div class="stat"><strong>{{ available_count }}</strong><span>Products available</span></div>
   </div>
 
-  <div class="panel">
-    <h2>Coming soon</h2>
-    <ul>
-      <li>Sales register and change calculator</li>
-      <li>Recent transactions</li>
-    </ul>
+  <p><a class="btn-link primary" href="{% url 'sale_new' %}">Start a new sale</a></p>
+
+  <div class="panel" style="margin-top:1rem">
+    <h2>My recent transactions</h2>
+    <div class="table-wrap">
+      <table class="table">
+        <thead><tr><th>Sale</th><th>Date</th><th>Total</th><th>Change</th><th></th></tr></thead>
+        <tbody>
+        {% for sale in recent_sales %}
+          <tr>
+            <td>#{{ sale.pk }}</td>
+            <td>{{ sale.created_at|date:"M d, g:i A" }}</td>
+            <td>₱{{ sale.total|floatformat:2 }}</td>
+            <td>₱{{ sale.change|floatformat:2 }}</td>
+            <td class="actions"><a href="{% url 'sale_detail' sale.pk %}">View</a></td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="5" class="empty">No transactions yet.</td></tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
   </div>
+
+  <p class="switch"><a href="{% url 'sale_history' %}">All my transactions</a></p>
 </div>
 {% endblock %}
