@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+{% block title %}Sales Register - Tally{% endblock %}
+
+{% block content %}
+<div class="page">
+  <div class="page-head">
+    <h1>Sales Register</h1>
+  </div>
+
+  {% if not form.products %}
+    <div class="panel">
+      <p>There are no products in stock right now.</p>
+    </div>
+  {% else %}
+  <form method="post" novalidate
+        onsubmit="var b=this.querySelector('button[type=submit]'); if (b) { b.disabled = true; b.textContent = 'Saving...'; }">
+    {% csrf_token %}
+
+    {% if form.non_field_errors %}
+      <div class="alert">{{ form.non_field_errors }}</div>
+    {% endif %}
+
+    <div class="table-wrap">
+      <table class="table">
+        <thead>
+          <tr><th>Product</th><th>Category</th><th>Price</th><th>In stock</th><th>Qty</th></tr>
+        </thead>
+        <tbody>
+        {% for product, field in form.rows %}
+          <tr>
+            <td>{{ product.name }}</td>
+            <td>{{ product.category.name }}</td>
+            <td>₱{{ product.price|floatformat:2 }}</td>
+            <td>{{ product.quantity }}</td>
+            <td>
+              {{ field }}
+              {% for error in field.errors %}<p class="error">{{ error }}</p>{% endfor %}
+            </td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    <div class="sale-box">
+      <div class="field {% if form.cash_received.errors %}has-error{% endif %}">
+        <label for="{{ form.cash_received.id_for_label }}">Cash received (₱)</label>
+        {{ form.cash_received }}
+        {% for error in form.cash_received.errors %}<p class="error">{{ error }}</p>{% endfor %}
+      </div>
+
+      <div class="sale-totals">
+        <div><span>Total</span><strong id="sale-total">₱0.00</strong></div>
+        <div><span>Change</span><strong id="sale-change">₱0.00</strong></div>
+      </div>
+
+      <button type="submit" class="btn">Record sale</button>
+    </div>
+  </form>
+
+  <script>
+    (function () {
+      var inputs = document.querySelectorAll('.qty-input');
+      var cash = document.getElementById('id_cash_received');
+      var totalEl = document.getElementById('sale-total');
+      var changeEl = document.getElementById('sale-change');
+      function peso(n) {
+        return '₱' + n.toLocaleString('en-PH', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+      }
+      function update() {
+        var total = 0;
+        inputs.forEach(function (i) {
+          var q = parseInt(i.value, 10) || 0;
+          if (q > 0) { total += q * parseFloat(i.dataset.price); }
+        });
+        totalEl.textContent = peso(total);
+        var c = parseFloat(cash.value);
+        if (isNaN(c)) { changeEl.textContent = peso(0); }
+        else if (c >= total) { changeEl.textContent = peso(c - total); }
+        else { changeEl.textContent = 'Short by ' + peso(total - c); }
+      }
+      inputs.forEach(function (i) { i.addEventListener('input', update); });
+      cash.addEventListener('input', update);
+      update();
+    })();
+  </script>
+  {% endif %}
+</div>
+{% endblock %}

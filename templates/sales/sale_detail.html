@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}Sale #{{ sale.pk }} - Tally{% endblock %}
+
+{% block content %}
+<div class="page">
+  <div class="page-head">
+    <h1>Sale #{{ sale.pk }}</h1>
+    <div class="head-actions">
+      <a class="btn-link primary" href="{% url 'sale_new' %}">New sale</a>
+    </div>
+  </div>
+
+  <div class="panel">
+    <p class="subtitle">
+      {{ sale.created_at|date:"M d, Y, g:i A" }} &middot;
+      Cashier: {{ sale.cashier.get_full_name|default:sale.cashier.username }}
+    </p>
+
+    <div class="table-wrap">
+      <table class="table">
+        <thead>
+          <tr><th>Product</th><th>Price</th><th>Qty</th><th>Subtotal</th></tr>
+        </thead>
+        <tbody>
+        {% for item in sale.items.all %}
+          <tr>
+            <td>{{ item.product_name }}</td>
+            <td>₱{{ item.unit_price|floatformat:2 }}</td>
+            <td>{{ item.quantity }}</td>
+            <td>₱{{ item.subtotal|floatformat:2 }}</td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    <div class="receipt-totals">
+      <p>Total: <span class="big">₱{{ sale.total|floatformat:2 }}</span></p>
+      <p>Cash received: ₱{{ sale.cash_received|floatformat:2 }}</p>
+      <p>Change: <strong>₱{{ sale.change|floatformat:2 }}</strong></p>
+    </div>
+  </div>
+</div>
+{% endblock %}
