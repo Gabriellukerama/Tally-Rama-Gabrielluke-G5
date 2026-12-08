@@ -80,3 +80,19 @@ Sales register with automatic totals and change calculation, transaction history
     python manage.py test --keepdb
 
 `--keepdb` reuses the temporary test database and avoids a cleanup error from Supabase's connection pooler.
+
+## Deployment
+
+**Live site:** https://tally-rama-g5.onrender.com
+
+The free hosting plan puts the site to sleep after about 15 minutes without visitors, so the first page load can take up to a minute.
+
+### Deployment steps
+
+1. **Production settings** (branch `deploy/production-settings`): `DEBUG`, `SECRET_KEY`, the database login and the host names are read from environment variables. WhiteNoise serves the static files, gunicorn is the production server, and the HTTPS redirect and secure cookies turn on when the site runs on Render.
+2. **Database:** Supabase PostgreSQL, using the **Session pooler** host (it works over IPv4).
+3. **Render:** created a **New Web Service** from this repository, branch `main`, region Singapore, free instance.
+4. **Build command:** `pip install -r requirements.txt && python manage.py collectstatic --no-input && python manage.py migrate`
+5. **Start command:** `gunicorn tallyapp.wsgi:application`
+6. **Environment variables on Render:** `SECRET_KEY`, `DEBUG=False`, `DB_NAME`, `DB_USER`, `DB_PASSWORD`, `DB_HOST`, `DB_PORT`, `DB_SSLMODE` and `PYTHON_VERSION=3.13.5`. The `.onrender.com` domain is added to `ALLOWED_HOSTS` and `CSRF_TRUSTED_ORIGINS` automatically from `RENDER_EXTERNAL_HOSTNAME`.
+7. **Checked the live site:** the login, both dashboards, the custom 404 page, and added sample categories and products as the Owner.

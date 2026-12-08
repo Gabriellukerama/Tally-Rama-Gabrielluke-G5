@@ -7,18 +7,56 @@
   <p class="subtitle">Owner dashboard</p>
 
   <div class="stats">
-    <div class="stat"><strong>{{ user.get_role_display }}</strong><span>Role</span></div>
+    <div class="stat"><strong>₱{{ today_sales|floatformat:2 }}</strong><span>Today's sales</span></div>
+    <div class="stat"><strong>{{ product_count }}</strong><span>Products</span></div>
     <div class="stat"><strong>{{ member_count }}</strong><span>Users</span></div>
-    <div class="stat"><strong>{{ user.last_login|date:"M d, Y" }}</strong><span>Last login</span></div>
   </div>
 
   <div class="panel">
-    <h2>Coming soon</h2>
-    <ul>
-      <li>Product management and categories</li>
-      <li>Sales summary and total sales</li>
-      <li>Transaction history</li>
-    </ul>
+    <h2>Recent transactions</h2>
+    <div class="table-wrap">
+      <table class="table">
+        <thead><tr><th>Sale</th><th>Date</th><th>Cashier</th><th>Total</th><th></th></tr></thead>
+        <tbody>
+        {% for sale in recent_sales %}
+          <tr>
+            <td>#{{ sale.pk }}</td>
+            <td>{{ sale.created_at|date:"M d, g:i A" }}</td>
+            <td>{{ sale.cashier.username }}</td>
+            <td>₱{{ sale.total|floatformat:2 }}</td>
+            <td class="actions"><a href="{% url 'sale_detail' sale.pk %}">View</a></td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="5" class="empty">No transactions yet.</td></tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
   </div>
+
+  <div class="panel" style="margin-top:1rem">
+    <h2>Low stock (5 or fewer)</h2>
+    <div class="table-wrap">
+      <table class="table">
+        <thead><tr><th>Product</th><th>Category</th><th>Stock</th></tr></thead>
+        <tbody>
+        {% for p in low_stock %}
+          <tr>
+            <td>{{ p.name }}</td>
+            <td>{{ p.category.name }}</td>
+            <td>{% if p.quantity == 0 %}<span class="badge out">Out of stock</span>{% else %}{{ p.quantity }}{% endif %}</td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="3" class="empty">All products are well stocked.</td></tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <p class="switch">
+    <a href="{% url 'sale_history' %}">Totals and all transactions</a> &middot;
+    <a href="{% url 'product_list' %}">Manage products</a>
+  </p>
 </div>
 {% endblock %}

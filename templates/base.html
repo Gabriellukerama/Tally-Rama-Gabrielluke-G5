@@ -5,12 +5,14 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block title %}Tally{% endblock %}</title>
-  <link rel="stylesheet" href="{% static 'css/style.css' %}?v=2">
+  <link rel="stylesheet" href="{% static 'css/style.css' %}?v=8">
 </head>
 <body>
   <nav class="navbar">
     <a class="brand" href="/">Tally</a>
     {% if user.is_authenticated %}
+      <a href="{% url 'sale_new' %}">Add Sales</a>
+      <a href="{% url 'sale_history' %}">Sales History</a>
       <a href="{% url 'product_list' %}">Products</a>
       <a href="{% url 'profile' %}">Profile</a>
       <form method="post" action="{% url 'logout' %}">

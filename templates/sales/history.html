@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+{% block title %}Transaction History - Tally{% endblock %}
+
+{% block content %}
+<div class="page">
+  <div class="page-head">
+    <h1>Transaction History</h1>
+    <div class="head-actions">
+      <a class="btn-link primary" href="{% url 'sale_new' %}">New sale</a>
+    </div>
+  </div>
+
+  <div class="stats">
+    <div class="stat"><strong>₱{{ overall_total|floatformat:2 }}</strong><span>Total sales</span></div>
+    <div class="stat"><strong>{{ overall_count }}</strong><span>Transactions</span></div>
+    <div class="stat"><strong>{{ items_sold }}</strong><span>Items sold</span></div>
+    <div class="stat"><strong>₱{{ today_total|floatformat:2 }}</strong><span>Today's sales</span></div>
+  </div>
+
+  <div class="panel">
+    <h2>Top products</h2>
+    <div class="table-wrap">
+      <table class="table">
+        <thead><tr><th>Product</th><th>Units sold</th><th>Revenue</th></tr></thead>
+        <tbody>
+        {% for row in top_products %}
+          <tr>
+            <td>{{ row.product_name }}</td>
+            <td>{{ row.qty }}</td>
+            <td>₱{{ row.revenue|floatformat:2 }}</td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="3" class="empty">No sales yet.</td></tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  {% if by_cashier is not None %}
+  <div class="panel" style="margin-top:1rem">
+    <h2>Sales by cashier</h2>
+    <div class="table-wrap">
+      <table class="table">
+        <thead><tr><th>Cashier</th><th>Transactions</th><th>Total</th></tr></thead>
+        <tbody>
+        {% for row in by_cashier %}
+          <tr>
+            <td>{{ row.cashier__username }}</td>
+            <td>{{ row.count }}</td>
+            <td>₱{{ row.total|floatformat:2 }}</td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="3" class="empty">No sales yet.</td></tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+  {% endif %}
+
+  <h2 style="margin:1.5rem 0 0.75rem; color:var(--green-900)">All transactions</h2>
+  <div class="table-wrap">
+    <table class="table">
+      <thead>
+        <tr>
+          <th>Sale</th>
+          <th>Date</th>
+          {% if user.role == "OWNER" %}<th>Cashier</th>{% endif %}
+          <th>Items</th>
+          <th>Total</th>
+          <th>Change</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+      {% for sale in sales %}
+        <tr>
+          <td>#{{ sale.pk }}</td>
+          <td>{{ sale.created_at|date:"M d, Y, g:i A" }}</td>
+          {% if user.role == "OWNER" %}<td>{{ sale.cashier.username }}</td>{% endif %}
+          <td>{{ sale.items.all|length }}</td>
+          <td>₱{{ sale.total|floatformat:2 }}</td>
+          <td>₱{{ sale.change|floatformat:2 }}</td>
+          <td class="actions"><a href="{% url 'sale_detail' sale.pk %}">View</a></td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="7" class="empty">No transactions yet.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  {% if is_paginated %}
+  <p class="switch">
+    {% if page_obj.has_previous %}<a href="?page={{ page_obj.previous_page_number }}">&laquo; Previous</a>{% endif %}
+    Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}
+    {% if page_obj.has_next %}<a href="?page={{ page_obj.next_page_number }}">Next &raquo;</a>{% endif %}
+  </p>
+  {% endif %}
+</div>
+{% endblock %}
